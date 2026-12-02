@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parenteral Nutrition - Pediatric</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#1A1A1A',
+          muted: '#6B7280',
+          primary: '#DC2626',
+          primarydark: '#7F1D1D',
+          primarylight: '#FEF2F2',
+          accent: '#DC2626',
+          warn: '#B45309',
+          warnlight: '#FFFBEB',
+          danger: '#9F1239',
+          dangerlight: '#FFF1F2',
+          success: '#15803D',
+          successlight: '#E9F7EF',
+          paper: '#FFFFFF',
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<style>
+  body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 15.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .readout {
+    background: #FEF2F2;
+    border: 1px solid #FBCFCF;
+  }
+  .readout .val { color: #9F1239; font-weight: 700; }
+  .readout .lbl { color: #DC2626; font-weight: 600; }
+  .step-num {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+  .card { background: white; border: 1px solid #EDE5E5; }
+  ::-webkit-scrollbar { height: 8px; width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #F0D0D0; border-radius: 4px; }
+  [x-cloak] { display: none !important; }
+</style>
+</head>
+<body class="bg-paper text-ink min-h-screen pb-16" x-data="app()" x-init="init()">
+
+<!-- HEADER -->
+<header class="bg-white border-b-4 border-primary">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-lg bg-primarylight flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2v6M12 22v-6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-ink">Parenteral Nutrition - Pediatric</h1>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 space-y-5">
+
+  <!-- REFERENCE TOGGLES -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div :class="showTable1 ? 'sm:col-span-3' : ''" @click.outside="showTable1 = false">
+      <button @click="showTable1 = !showTable1" class="card w-full rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-primary transition">
+        <span class="flex items-center gap-2 font-semibold text-sm text-ink">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Nhu cầu năng lượng và dịch
+        </span>
+        <svg class="w-4 h-4 text-muted transition-transform" :class="showTable1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div x-show="showTable1" x-cloak x-transition class="card rounded-xl p-4 overflow-x-auto mt-3">
+        <p class="text-xs text-muted mb-2">Nhu cầu năng lượng theo tuổi (kcal/kg/ngày) và nhu cầu dịch theo cân nặng</p>
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class="bg-primarylight text-ink"><th class="border border-slate-200 px-3 py-2 text-left">Tuổi</th><th class="border border-slate-200 px-3 py-2">Nhu cầu (kcal/kg/ngày)</th></tr></thead>
+          <tbody>
+            <tr><td class="border border-slate-200 px-3 py-1.5">&lt; 3 tháng</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">110</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">3–6 tháng</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">100–110</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">&gt;6 tháng – 12 tháng</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">100</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">1–3 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">90–95</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">3–6 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">80–90</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">6–9 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">70–80</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">9–12 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">60–70</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">12–15 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">50–60</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">15–18 tuổi</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">45–50</td></tr>
+          </tbody>
+        </table>
+        <table class="w-full text-sm border-collapse mt-4">
+          <thead><tr class="bg-primarylight text-ink"><th class="border border-slate-200 px-3 py-2 text-left">Cân nặng</th><th class="border border-slate-200 px-3 py-2 text-left">Nhu cầu dịch</th></tr></thead>
+          <tbody>
+            <tr><td class="border border-slate-200 px-3 py-1.5">&lt; 10 kg</td><td class="border border-slate-200 px-3 py-1.5 mono">100 – 150 ml/kg</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">10 – 20 kg</td><td class="border border-slate-200 px-3 py-1.5 mono">1000 ml + 50 ml/kg (mỗi kg &gt;10kg)</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">&gt; 20 kg</td><td class="border border-slate-200 px-3 py-1.5 mono">1500 ml + 20 ml/kg (mỗi kg &gt;20kg)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div :class="showTable2 ? 'sm:col-span-3' : ''" @click.outside="showTable2 = false">
+      <button @click="showTable2 = !showTable2" class="card w-full rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-primary transition">
+        <span class="flex items-center gap-2 font-semibold text-sm text-ink">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Nhu cầu macro và điện giải
+        </span>
+        <svg class="w-4 h-4 text-muted transition-transform" :class="showTable2 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div x-show="showTable2" x-cloak x-transition class="card rounded-xl p-4 overflow-x-auto mt-3">
+        <p class="text-xs text-muted mb-2">Nhu cầu protid / glucid / lipid / điện giải theo cân nặng</p>
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class="bg-primarylight text-ink">
+            <th class="border border-slate-200 px-3 py-2 text-left">Thành phần</th>
+            <th class="border border-slate-200 px-3 py-2">&lt; 10 kg<br><span class="font-normal text-xs">(sơ sinh)</span></th>
+            <th class="border border-slate-200 px-3 py-2">10 – 20 kg<br><span class="font-normal text-xs">(trẻ nhỏ)</span></th>
+            <th class="border border-slate-200 px-3 py-2">&gt; 20 kg<br><span class="font-normal text-xs">(vị thành niên)</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Protid, g/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1,5–3</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–2,5</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,8–2,0</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Glucid, g/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">10–30</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">8–28</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">5–20</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Lipid, g/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,5–4</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–3</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–3</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Natri</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">60–150 mEq*</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Kali</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">70–180 mEq*</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Clo</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">60–150 mEq*</td></tr>
+          </tbody>
+        </table>
+        <p class="text-xs text-warn mt-2">* Với &gt;20kg, bảng gốc cho tổng mEq/ngày (không phải theo kg) — cần tự quy đổi khi nhập ở Bước 4.</p>
+      </div>
+    </div>
+
+    <div :class="showTable3 ? 'sm:col-span-3' : ''" @click.outside="showTable3 = false">
+      <button @click="showTable3 = !showTable3" class="card w-full rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-primary transition">
+        <span class="flex items-center gap-2 font-semibold text-sm text-ink">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Đích nuôi dưỡng tối đa (ASPEN)
+        </span>
+        <svg class="w-4 h-4 text-muted transition-transform" :class="showTable3 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div x-show="showTable3" x-cloak x-transition class="card rounded-xl p-4 overflow-x-auto mt-3">
+        <p class="text-xs text-muted mb-2">Khởi đầu — Tăng dần mỗi ngày — Đích, theo ASPEN Pediatric Nutrition Support Core Curriculum</p>
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class="bg-primarylight text-ink">
+            <th class="border border-slate-200 px-3 py-2 text-left">Nhóm tuổi</th>
+            <th class="border border-slate-200 px-3 py-2 text-left">Protein (g/kg/ngày)</th>
+            <th class="border border-slate-200 px-3 py-2 text-left">Dextrose — GIR (mg/kg/phút)</th>
+            <th class="border border-slate-200 px-3 py-2 text-left">Lipid — ILE (g/kg/ngày)</th>
+          </tr></thead>
+          <tbody class="align-top">
+            <tr>
+              <td class="border border-slate-200 px-3 py-2 font-medium">Sơ sinh non tháng<br><span class="text-xs text-muted font-normal">(&lt;1 tuổi)</span></td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 1–3 (tối đa 3–4)<br>Đích 3–4</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 6–8 · Tăng 1–2<br>Đích 10–14 (tối đa 14–18)</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 0,5–1 · Tăng 0,5–1<br>Đích 3 (tối đa 0,15 g/kg/giờ)</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="border border-slate-200 px-3 py-2 font-medium">Sơ sinh đủ tháng<br><span class="text-xs text-muted font-normal">(&lt;1 tuổi)</span></td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 2,5–3<br>Đích 2,5–3</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 6–8 · Tăng 1–2<br>Đích 10–14 (tối đa 14–18)</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 0,5–1 · Tăng 0,5–1<br>Đích 2,5–3 (tối đa 0,15 g/kg/giờ)</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-200 px-3 py-2 font-medium">Trẻ 1–10 tuổi</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ &amp; Đích 1,5–2,5</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 3–6 · Tăng 1–2<br>Đích 8–10</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 1–2 · Tăng 0,5–1<br>Đích 2–2,5</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="border border-slate-200 px-3 py-2 font-medium">Vị thành niên</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ &amp; Đích 0,8–2</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 2,5–3 · Tăng 1–2<br>Đích 5–6</td>
+              <td class="border border-slate-200 px-3 py-2 mono">KĐ 1 · Tăng 1–2<br>Đích 1–2</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-xs text-muted mt-2">KĐ = khởi đầu. ILE (lipid) tính theo nhũ dịch gốc dầu đậu nành — với các loại ILE khác (Smoflipid, Clinoleic…) tham khảo thêm thông tin nhà sản xuất. Ngưỡng 0,15 g/kg/giờ trùng với giới hạn tốc độ lipid đang dùng ở Bước 5/Tổng hợp.</p>
+
+        <table class="w-full text-sm border-collapse mt-4">
+          <thead><tr class="bg-primarylight text-ink">
+            <th class="border border-slate-200 px-3 py-2 text-left">Điện giải / khoáng chất</th>
+            <th class="border border-slate-200 px-3 py-2">Sơ sinh non tháng</th>
+            <th class="border border-slate-200 px-3 py-2">Trẻ nhũ nhi / trẻ em</th>
+            <th class="border border-slate-200 px-3 py-2">Vị thành niên &amp; trẻ &gt;50kg</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Natri</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–5 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–5 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–2 mEq/kg</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Kali</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–2 mEq/kg</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Calci</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">2–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,5–4 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">10–20 mEq</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Phospho</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">1–2 mmol/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,5–2 mmol/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">10–40 mmol</td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Magie</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,3–0,5 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">0,3–0,5 mEq/kg</td><td class="border border-slate-200 px-3 py-1.5 text-center mono">10–30 mEq</td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Acetat &amp; Clorid</td><td colspan="3" class="border border-slate-200 px-3 py-1.5 text-center">Điều chỉnh theo cân bằng toan–kiềm</td></tr>
+          </tbody>
+        </table>
+        <p class="text-xs text-muted mt-2">Nguồn: ASPEN Pediatric Nutrition Support Core Curriculum, 2nd Ed. (Corkins MR, chủ biên). Số liệu tham khảo — không thay thế đánh giá lâm sàng.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="card rounded-xl overflow-hidden">
+    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center gap-3">
+      <span class="step-num w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">1</span>
+      <h2 class="font-bold text-ink">Nhu cầu năng lượng & dịch nền</h2>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Tuổi</label>
+          <div class="flex gap-2 mt-1">
+            <input type="text" inputmode="decimal" x-model.number="ageValue" @input="$el.value = $el.value.replace(',', '.')" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <select x-model="ageUnit" class="border border-slate-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <option value="thang">tháng</option>
+              <option value="nam">năm</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Cân nặng (kg)</label>
+          <input type="text" inputmode="decimal" x-model.number="weight" @input="$el.value = $el.value.replace(',', '.')" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nhóm cân nặng</label>
+          <div class="mt-1 border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 text-sm text-ink" x-text="hasWeight() ? weightBracket().groupLabel : '—'"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">
+            Năng lượng — kcal/kg
+            <template x-if="hasAge()"><span> (khung: <span x-text="kcalBracket().label"></span>)</span></template>
+          </label>
+          <input type="text" inputmode="decimal" x-model.number="kcalPerKg" @input="$el.value = $el.value.replace(',', '.'); kcalDirty=true" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+          <p x-show="hasAge()" class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fmt(kcalBracket().min,0) + '–' + fmt(kcalBracket().max,0)"></span> kcal/kg</p>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">
+            Nhu cầu dịch — ml/kg
+            <template x-if="hasWeight()"><span> (khung: <span x-text="fluidBracket().label"></span>)</span></template>
+          </label>
+          <template x-if="!hasWeight() || weightBracket().key === 'duoi10'">
+            <div>
+              <input type="text" inputmode="decimal" x-model.number="fluidPerKg" @input="$el.value = $el.value.replace(',', '.')" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <p x-show="hasWeight()" class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fluidBracket().tableText"></span></p>
+            </div>
+          </template>
+          <template x-if="hasWeight() && weightBracket().key !== 'duoi10'">
+            <div>
+              <div class="w-full mt-1 border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 text-sm text-ink font-semibold mono" x-text="fmt(fluidSuggested(),0) + ' ml/ngày'"></div>
+              <p class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fluidBracket().tableText"></span></p>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">Tổng năng lượng</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(totalKcal(),0) + ' kcal'"></div>
+        </div>
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">Tổng dịch dùng</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(fluidTotal(),0) + ' ml'"></div>
+        </div>
+      </div>
+
+      <div x-show="hasWeight()" class="text-xs text-muted bg-slate-50 rounded-lg px-3 py-2 leading-relaxed">
+        Tham khảo nhanh (theo nhóm cân nặng): Protid <span class="mono" x-text="weightBracket().pmin+'–'+weightBracket().pmax"></span> g/kg ·
+        Glucid <span class="mono" x-text="weightBracket().gmin+'–'+weightBracket().gmax"></span> g/kg ·
+        Lipid <span class="mono" x-text="weightBracket().lmin+'–'+weightBracket().lmax"></span> g/kg ·
+        Na <span class="mono" x-text="weightBracket().namin+'–'+weightBracket().namax"></span><span x-text="weightBracket().unit==='total' ? ' mEq (tổng)' : ' mEq/kg'"></span> ·
+        K <span class="mono" x-text="weightBracket().kmin+'–'+weightBracket().kmax"></span><span x-text="weightBracket().unit==='total' ? ' mEq (tổng)' : ' mEq/kg'"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: AMINO ACID -->
+  <section class="card rounded-xl">
+    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center gap-3 rounded-t-xl">
+      <span class="step-num w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">2</span>
+      <h2 class="font-bold text-ink">Dịch cung cấp Amino acid</h2>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Loại dung dịch</label>
+          <div x-data="{ open: false }" @click.outside="open = false" class="relative">
+            <button type="button" @click="open = !open" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm text-left bg-white flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary">
+              <span x-text="aaSelectLabel()"></span>
+              <svg class="w-4 h-4 text-muted transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div x-show="open" x-cloak class="absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg py-1 max-h-72 overflow-auto">
+              <button type="button" @click="aaType = 'vaminolact'; open = false" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" :class="aaType === 'vaminolact' ? 'font-semibold text-primary' : ''">Amino acid 6,5% (Vaminolact)</button>
+              <button type="button" @click="aaType = 'aa5'; open = false" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" :class="aaType === 'aa5' ? 'font-semibold text-primary' : ''">Amino acid 5%</button>
+              <button type="button" @click="aaType = 'aa10'; open = false" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" :class="aaType === 'aa10' ? 'font-semibold text-primary' : ''">Amino acid 10%</button>
+              <template x-for="v in savedAaConcs" :key="v">
+                <div class="flex items-center hover:bg-slate-50">
+                  <button type="button" @click="aaType = 'saved:' + v; open = false" class="flex-1 text-left px-3 py-2 text-sm" :class="aaType === 'saved:' + v ? 'font-semibold text-primary' : ''" x-text="'Amino acid ' + fmtConc(v) + '%'"></button>
+                  <button type="button" @click.stop="removeAaConc(v)" class="px-3 py-2 text-xs font-semibold text-primary hover:text-primarydark hover:underline">Xoá</button>
+                </div>
+              </template>
+              <button type="button" @click="aaType = 'custom'; open = false" class="w-full text-left px-3 py-2 text-sm border-t border-slate-100 hover:bg-slate-50" :class="aaType === 'custom' ? 'font-semibold text-primary' : ''">Tuỳ chọn nồng độ</button>
+            </div>
+          </div>
+
+          <div x-show="aaType === 'custom'" x-cloak class="mt-2">
+            <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nồng độ amino acid (%)</label>
+            <div class="flex gap-2 mt-1">
+              <input type="text" inputmode="decimal" x-model="aaCustomText" @input="$el.value = $el.value.replace(',', '.'); aaCustomText = $el.value" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <button type="button" @click="saveAaConc()" :disabled="!canSaveAaConc()" class="shrink-0 px-3 py-2 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-primarydark disabled:opacity-40 disabled:cursor-not-allowed transition">Thêm vào danh sách</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nhu cầu protein (g/kg/ngày)</label>
+          <input type="text" inputmode="decimal" x-model.number="proteinNeed" @input="$el.value = $el.value.replace(',', '.'); proteinDirty=true" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+          <p x-show="hasWeight()" class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fmt(weightBracket().pmin,1) + '–' + fmt(weightBracket().pmax,1)"></span> g/kg/ngày</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">Protein cần</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(aaGram(),1) + ' g'"></div>
+        </div>
+        <div class="readout rounded-lg px-3 py-2.5 col-span-2 sm:col-span-1">
+          <div class="lbl text-[10px] uppercase tracking-wider">Thể tích AA cần dùng</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(aaVol(),1) + ' ml'"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: LIPID -->
+  <section class="card rounded-xl overflow-hidden">
+    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center gap-3">
+      <span class="step-num w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">3</span>
+      <h2 class="font-bold text-ink">Dịch cung cấp Lipid</h2>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Loại dung dịch</label>
+          <select x-model="lipidType" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="smof20">Smoflipid 20%</option>
+            <option value="clinoleic20">Clinoleic 20%</option>
+            <option value="lipid10">Lipid 10%</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nhu cầu lipid (g/kg/ngày)</label>
+          <input type="text" inputmode="decimal" x-model.number="lipidNeed" @input="$el.value = $el.value.replace(',', '.'); lipidDirty=true" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+          <p x-show="hasWeight()" class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fmt(weightBracket().lmin,1) + '–' + fmt(weightBracket().lmax,1)"></span> g/kg/ngày</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">Lipid cần</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(lipidGram(),1) + ' g'"></div>
+        </div>
+        <div class="readout rounded-lg px-3 py-2.5 col-span-2 sm:col-span-1">
+          <div class="lbl text-[10px] uppercase tracking-wider">Thể tích lipid cần dùng</div>
+          <div class="val mono text-lg font-semibold" x-text="fmt(lipidVol(),1) + ' ml'"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: ELECTROLYTES -->
+  <section class="card rounded-xl overflow-hidden">
+    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center gap-3">
+      <span class="step-num w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">4</span>
+      <h2 class="font-bold text-ink">Dịch cung cấp điện giải</h2>
+    </div>
+    <div class="p-5 space-y-5">
+      <div>
+        <p class="text-xs font-bold text-ink uppercase tracking-wide mb-2">Natri (NaCl)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-muted uppercase tracking-wide">Loại dung dịch</label>
+            <select x-model="naclType" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <option value="nacl09">NaCl 0,9% (154 mEq/L)</option>
+              <option value="nacl10">NaCl 10% (~1711 mEq/L)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nhu cầu Na (mEq/kg/ngày)</label>
+            <input type="text" inputmode="decimal" x-model.number="naNeed" @input="$el.value = $el.value.replace(',', '.'); naDirty=true" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <template x-if="hasWeight() && weightBracket().unit === 'perkg'">
+              <p class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fmt(weightBracket().namin,1) + '–' + fmt(weightBracket().namax,1)"></span> mEq/kg/ngày</p>
+            </template>
+            <template x-if="hasWeight() && weightBracket().unit !== 'perkg'">
+              <p class="text-xs text-warn mt-1">Bảng gốc cho tổng mEq/ngày (60–150) với &gt;20kg, không theo kg — anh tự quy đổi.</p>
+            </template>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">Na cần</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(naMEq(),1) + ' mEq'"></div>
+          </div>
+          <div class="readout rounded-lg px-3 py-2.5 col-span-2 sm:col-span-1">
+            <div class="lbl text-[10px] uppercase tracking-wider">Thể tích NaCl cần dùng</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(naVol(),1) + ' ml'"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100">
+        <p class="text-xs font-bold text-ink uppercase tracking-wide mb-2">Kali (KCl 10% — ~1341 mEq/L)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-muted uppercase tracking-wide">Nhu cầu Kali (mEq/kg/ngày)</label>
+            <input type="text" inputmode="decimal" x-model.number="kNeed" @input="$el.value = $el.value.replace(',', '.'); kDirty=true" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <template x-if="hasWeight() && weightBracket().unit === 'perkg'">
+              <p class="text-xs text-primary font-medium mt-1">Nhu cầu: <span class="mono" x-text="fmt(weightBracket().kmin,1) + '–' + fmt(weightBracket().kmax,1)"></span> mEq/kg/ngày</p>
+            </template>
+            <template x-if="hasWeight() && weightBracket().unit !== 'perkg'">
+              <p class="text-xs text-warn mt-1">Bảng gốc cho tổng mEq/ngày (70–180) với &gt;20kg, không theo kg — anh tự quy đổi.</p>
+            </template>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">K cần</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(kMEq(),1) + ' mEq'"></div>
+          </div>
+          <div class="readout rounded-lg px-3 py-2.5 col-span-2 sm:col-span-1">
+            <div class="lbl text-[10px] uppercase tracking-wider">Thể tích KCl 10% cần dùng</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(kVol(),1) + ' ml'"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: GLUCOSE -->
+  <section class="card rounded-xl overflow-hidden">
+    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center gap-3">
+      <span class="step-num w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">5</span>
+      <h2 class="font-bold text-ink">Dịch còn lại & Glucose</h2>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-muted uppercase tracking-wide">GIR mục tiêu (mg/kg/phút)</label>
+          <input type="text" inputmode="decimal" x-model.number="girTarget" @input="$el.value = $el.value.replace(',', '.')" class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+          <p x-show="hasAge()" class="text-xs text-primary font-medium mt-1">Nhu cầu khởi đầu: <span class="mono" x-text="fmt(girAspenBracket().initMin,1) + '–' + fmt(girAspenBracket().initMax,1)"></span> mg/kg/phút <span class="text-muted font-normal">(<span x-text="girAspenBracket().label"></span>, theo ASPEN)</span></p>
+          <p x-show="hasAge()" class="text-xs text-muted mt-1">Đích ASPEN: <span class="mono" x-text="fmt(girAspenBracket().goalMin,0) + '–' + fmt(girAspenBracket().goalMax,0)"></span> mg/kg/phút</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">Tốc độ dịch (không lipid)</div>
+            <div class="val mono text-base font-semibold" x-text="fmt(rateMlPerHour(),1) + ' ml/giờ'"></div>
+          </div>
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">%Glucose trong dịch nền</div>
+            <div class="val mono text-base font-semibold" x-text="fmt(percentGlucoseNonLipid(),2) + ' %'"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">Carb cần (mục tiêu)</div>
+          <div class="val mono text-base font-semibold" x-text="fmt(carbGramTarget(),1) + ' g'"></div>
+        </div>
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">V dành cho glucose</div>
+          <div class="val mono text-base font-semibold" x-text="fmt(vCarbSolution(),1) + ' ml'"></div>
+        </div>
+        <div class="readout rounded-lg px-3 py-2.5">
+          <div class="lbl text-[10px] uppercase tracking-wider">%Nồng độ cần pha</div>
+          <div class="val mono text-base font-semibold" x-text="fmt(percentNeeded(),2) + ' %'"></div>
+        </div>
+      </div>
+
+      <template x-if="vCarbSolution() <= 0">
+        <div class="bg-dangerlight border border-danger/30 text-danger text-sm rounded-lg px-3 py-2.5">
+          Thể tích còn lại cho glucose ≤ 0. Tổng dịch không đủ để chứa AA + Lipid + điện giải — cần tăng tổng dịch hoặc giảm bớt các thành phần khác.
+        </div>
+      </template>
+      <template x-if="vCarbSolution() > 0 && percentNeeded() > 30">
+        <div class="bg-warnlight border border-warn/30 text-warn text-sm rounded-lg px-3 py-2.5">
+          Nồng độ glucose cần pha vượt quá 30% (giới hạn của Glucose 30%) — không đạt đủ GIR mục tiêu với thể tích hiện có. Đã dùng Glucose 30% tối đa cho toàn bộ thể tích còn lại; carbohydrate thực tế thấp hơn mục tiêu. Cân nhắc: tăng tổng dịch, giảm GIR mục tiêu, hoặc giảm thể tích AA/lipid/điện giải.
+        </div>
+      </template>
+
+      <div class="pt-3 border-t border-slate-100">
+        <p class="text-xs font-bold text-ink uppercase tracking-wide mb-2">Pha Glucose 10% + Glucose 30%</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">Glucose 10%</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(glucoseMix().v10,1) + ' ml'"></div>
+          </div>
+          <div class="readout rounded-lg px-3 py-2.5">
+            <div class="lbl text-[10px] uppercase tracking-wider">Glucose 30%</div>
+            <div class="val mono text-lg font-semibold" x-text="fmt(glucoseMix().v30,1) + ' ml'"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="card rounded-xl overflow-hidden border-2 border-primary/30">
+    <div class="bg-primarydark text-white px-5 py-3 flex items-center gap-3">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+      <h2 class="font-bold">Tổng hợp dịch pha</h2>
+    </div>
+    <div class="p-5 space-y-5">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-muted">
+              <th class="border border-slate-200 px-3 py-2 text-left">Thành phần</th>
+              <th class="border border-slate-200 px-3 py-2 text-right">Thể tích (ml)</th>
+            </tr>
+          </thead>
+          <tbody class="mono">
+            <tr><td class="border border-slate-200 px-3 py-1.5" x-text="aaTypeLabel()"></td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(aaVol(),1)"></td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5" x-text="lipidTypeLabel()"></td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(lipidVol(),1)"></td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5" x-text="naclTypeLabel()"></td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(naVol(),1)"></td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">KCl 10%</td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(kVol(),1)"></td></tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5">Glucose 10%</td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(glucoseMix().v10,1)"></td></tr>
+            <tr class="bg-slate-50"><td class="border border-slate-200 px-3 py-1.5">Glucose 30%</td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(glucoseMix().v30,1)"></td></tr>
+            <tr class="font-bold border-t-2 border-slate-300"><td class="border border-slate-200 px-3 py-2">Tổng thể tích pha được</td><td class="border border-slate-200 px-3 py-2 text-right" x-text="fmt(totalVolumeCheck(),1)"></td></tr>
+            <tr class="text-muted"><td class="border border-slate-200 px-3 py-1.5">Tổng nhu cầu dịch đã đặt</td><td class="border border-slate-200 px-3 py-1.5 text-right" x-text="fmt(fluidTotal(),1)"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <p class="text-xs font-bold text-ink uppercase tracking-wide mb-2">Y lệnh truyền dịch</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-lg border border-primary/20 bg-primarylight/40 p-4">
+            <p class="text-xs font-bold text-primary uppercase tracking-wide mb-2">Dịch nền (không lipid)</p>
+            <p class="text-sm text-ink mb-2" x-text="aaTypeLabel() + ' + Glucose + ' + naclTypeLabel() + ' + KCl 10%'"></p>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <div class="text-[10px] text-muted uppercase">Thể tích</div>
+                <div class="mono font-bold text-ink" x-text="fmt(vNonLipid(),1) + ' ml'"></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted uppercase">Nồng độ glucose</div>
+                <div class="mono font-bold text-ink" x-text="fmt(actualGlucoseConcNonLipid(),2) + ' %'"></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted uppercase">Tốc độ truyền</div>
+                <div class="mono font-bold text-primary" x-text="fmt(rateMlPerHour(),1) + ' ml/giờ'"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-lg border border-primary/20 bg-primarylight/40 p-4">
+            <p class="text-xs font-bold text-primary uppercase tracking-wide mb-2">Dịch Lipid</p>
+            <p class="text-sm text-ink mb-2" x-text="lipidTypeLabel()"></p>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <div class="text-[10px] text-muted uppercase">Thể tích</div>
+                <div class="mono font-bold text-ink" x-text="fmt(lipidVol(),1) + ' ml'"></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted uppercase">Tốc độ tối đa</div>
+                <div class="mono font-bold text-ink" x-text="fmt(maxLipidRateTotal(),1) + ' ml/giờ'"></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted uppercase">Tốc độ nếu truyền 24h</div>
+                <div class="mono font-bold" :class="actualLipidRate() > maxLipidRateTotal() ? 'text-danger' : 'text-primary'" x-text="fmt(actualLipidRate(),1) + ' ml/giờ'"></div>
+              </div>
+            </div>
+            <p class="text-[11px] text-muted mt-2">Giới hạn: <span class="mono" x-text="fmt(maxLipidRatePerKg(),2)"></span> ml/kg/giờ (0,15 g/kg/giờ; = 0,75 ml/kg/giờ với dịch 20%)</p>
+            <template x-if="actualLipidRate() > maxLipidRateTotal()">
+              <p class="text-[11px] text-danger font-semibold mt-1">⚠ Tốc độ truyền 24h vượt giới hạn tối đa — cần rút ngắn thời gian truyền lipid hoặc giảm liều.</p>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="readout rounded-lg px-4 py-3">
+          <div class="lbl text-[10px] uppercase tracking-wider">Năng lượng dịch truyền</div>
+          <div class="val mono text-2xl font-bold" x-text="fmt(energyKcal(),0)"></div>
+          <div class="lbl text-[10px]">kcal/ngày</div>
+        </div>
+        <div class="readout rounded-lg px-4 py-3">
+          <div class="lbl text-[10px] uppercase tracking-wider">Áp lực thẩm thấu</div>
+          <div class="val mono text-2xl font-bold" x-text="fmt(osmolarity(),0)"></div>
+          <div class="lbl text-[10px]">mOsm/L</div>
+        </div>
+        <div class="rounded-lg px-4 py-3 flex flex-col justify-center"
+             :class="osmolarity() < 900 ? 'bg-successlight border border-success/30' : 'bg-dangerlight border border-danger/30'">
+          <div class="text-[10px] uppercase tracking-wider" :class="osmolarity() < 900 ? 'text-success' : 'text-danger'">Đường truyền đề xuất</div>
+          <div class="text-lg font-bold" :class="osmolarity() < 900 ? 'text-success' : 'text-danger'" x-text="osmolarity() < 900 ? 'Tĩnh mạch ngoại vi' : 'Tĩnh mạch trung tâm'"></div>
+          <div class="text-[10px]" :class="osmolarity() < 900 ? 'text-success' : 'text-danger'">Ngưỡng phân định: 900 mOsm/L</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSUMPTIONS NOTE -->
+  <section class="card rounded-xl p-5 bg-slate-50/50">
+    <h3 class="text-xs font-bold text-ink uppercase tracking-wide mb-2">Quy ước tính toán đã áp dụng</h3>
+    <ul class="text-xs text-muted space-y-1.5 list-disc pl-4 leading-relaxed">
+      <li>Tốc độ truyền dịch nền (không lipid) tính bằng ml/giờ = (Tổng dịch − V lipid) / 24, dùng trực tiếp trong công thức GIR chuẩn: GIR (mg/kg/phút) = (%Glucose × tốc độ ml/giờ) / (6 × cân nặng).</li>
+      <li>Thể tích dành cho glucose = Tổng dịch − (V amino acid + V lipid + V NaCl + V KCl).</li>
+      <li>Nếu % nồng độ cần pha ≤ 10%, dùng Glucose 10% cho toàn bộ thể tích còn lại (lượng carbohydrate thực tế có thể lệch nhẹ so với mục tiêu do không có glucose nồng độ thấp hơn để pha loãng).</li>
+      <li>Áp lực thẩm thấu tính theo nồng độ (g/L, mEq/L) của riêng dịch nền không lipid — không gồm nhũ dịch lipid (đẳng trương, thường truyền riêng), theo công thức: mOsm/L = (g AA/L)×10 + (g carbohydrate/L)×5 + (mEq cation Na+K /L)×2.</li>
+      <li>mEq/L của NaCl, KCl tính từ phân tử lượng (NaCl 58,44; KCl 74,55), hoá trị 1.</li>
+    </ul>
+  </section>
+
+  <p class="text-xs text-center text-muted pt-2">Công cụ hỗ trợ tính toán — kết quả cần được bác sĩ/dược sĩ lâm sàng thẩm định trước khi áp dụng trên bệnh nhân.</p>
+
+</main>
+
+<script>
+function app() {
+  return {
+    // step 1
+    ageValue: null, ageUnit: 'thang', weight: null,
+    kcalPerKg: null, kcalDirty: false,
+    fluidPerKg: null,
+    showTable1: false, showTable2: false, showTable3: false,
+
+    // step 2
+    aaType: 'aa10', proteinNeed: null, proteinDirty: false,
+    aaCustomText: '',
+    savedAaConcs: [],
+
+    // step 3
+    lipidType: 'smof20', lipidNeed: null, lipidDirty: false,
+
+    // step 4
+    naclType: 'nacl09', naNeed: null, naDirty: false,
+    kNeed: null, kDirty: false,
+
+    // step 5
+    girTarget: null,
+
+    init() {
+      try {
+        const raw = localStorage.getItem('pn_saved_aa_concs');
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) this.savedAaConcs = arr.filter(x => typeof x === 'number' && x > 0 && x <= 100);
+      } catch (e) {}
+    },
+
+    fmt(n, d) {
+      if (n === null || n === undefined || isNaN(n) || !isFinite(n)) return '—';
+      return Number(n).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+    },
+
+    ageMonths() {
+      const v = this.ageValue || 0;
+      return this.ageUnit === 'nam' ? v * 12 : v;
+    },
+
+    kcalBracket() {
+      const m = this.ageMonths();
+      if (m < 3) return { label: '<3 tháng', min: 110, max: 110 };
+      if (m < 6) return { label: '3–6 tháng', min: 100, max: 110 };
+      if (m < 12) return { label: '>6–12 tháng', min: 100, max: 100 };
+      if (m < 36) return { label: '1–3 tuổi', min: 90, max: 95 };
+      if (m < 72) return { label: '3–6 tuổi', min: 80, max: 90 };
+      if (m < 108) return { label: '6–9 tuổi', min: 70, max: 80 };
+      if (m < 144) return { label: '9–12 tuổi', min: 60, max: 70 };
+      if (m < 180) return { label: '12–15 tuổi', min: 50, max: 60 };
+      return { label: '15–18 tuổi', min: 45, max: 50 };
+    },
+
+    weightBracket() {
+      const w = this.weight || 0;
+      if (w < 10) return { key: 'duoi10', groupLabel: 'Trẻ sơ sinh (<10kg)', pmin: 1.5, pmax: 3, gmin: 10, gmax: 30, lmin: 0.5, lmax: 4, namin: 2, namax: 4, kmin: 2, kmax: 4, unit: 'perkg' };
+      if (w <= 20) return { key: '10den20', groupLabel: 'Trẻ nhỏ (10–20kg)', pmin: 1, pmax: 2.5, gmin: 8, gmax: 28, lmin: 1, lmax: 3, namin: 2, namax: 4, kmin: 2, kmax: 4, unit: 'perkg' };
+      return { key: 'tren20', groupLabel: 'Trẻ vị thành niên (>20kg)', pmin: 0.8, pmax: 2.0, gmin: 5, gmax: 20, lmin: 1, lmax: 3, namin: 60, namax: 150, kmin: 70, kmax: 180, unit: 'total' };
+    },
+
+    fluidSuggested() {
+      const w = this.weight || 0;
+      const b = this.weightBracket().key;
+      if (b === 'duoi10') return w * 125;
+      if (b === '10den20') return 1000 + 50 * (w - 10);
+      return 1500 + 20 * (w - 20);
+    },
+    fluidTotal() {
+      if (!this.hasWeight()) return 0;
+      if (this.weightBracket().key === 'duoi10') return (this.fluidPerKg || 0) * this.weight;
+      return this.fluidSuggested();
+    },
+    fluidBracket() {
+      const key = this.weightBracket().key;
+      if (key === 'duoi10') return { label: '<10kg', tableText: '100–150 ml/kg' };
+      if (key === '10den20') return { label: '10–20kg', tableText: '1000ml + 50ml/kg (mỗi kg >10kg)' };
+      return { label: '>20kg', tableText: '1500ml + 20ml/kg (mỗi kg >20kg)' };
+    },
+
+    girAspenBracket() {
+      const m = this.ageMonths();
+      if (m < 12) return { label: 'sơ sinh/nhũ nhi <1 tuổi', initMin: 6, initMax: 8, goalMin: 10, goalMax: 14 };
+      if (m <= 120) return { label: 'trẻ 1–10 tuổi', initMin: 3, initMax: 6, goalMin: 8, goalMax: 10 };
+      return { label: 'vị thành niên', initMin: 2.5, initMax: 3, goalMin: 5, goalMax: 6 };
+    },
+
+
+    hasAge() { return this.ageValue !== null && this.ageValue !== '' && !isNaN(this.ageValue) && this.ageValue >= 0; },
+    hasWeight() { return this.weight !== null && this.weight !== '' && !isNaN(this.weight) && this.weight > 0; },
+
+    totalKcal() { return (this.kcalPerKg || 0) * (this.weight || 0); },
+
+    // Step 2 — Amino acid
+    fmtConc(v) { return String(v).replace('.', ','); },
+    persistAaConcs() {
+      try { localStorage.setItem('pn_saved_aa_concs', JSON.stringify(this.savedAaConcs)); } catch (e) {}
+    },
+    customAaConc() {
+      const v = parseFloat(String(this.aaCustomText).replace(',', '.'));
+      return (isFinite(v) && v > 0 && v <= 100) ? v : 0;
+    },
+    isBuiltinAaConc(v) { return v === 6.5 || v === 5 || v === 10; },
+    canSaveAaConc() {
+      const v = this.customAaConc();
+      return v > 0 && !this.isBuiltinAaConc(v) && !this.savedAaConcs.includes(v);
+    },
+    saveAaConc() {
+      if (!this.canSaveAaConc()) return;
+      const v = this.customAaConc();
+      this.savedAaConcs = [...this.savedAaConcs, v].sort((a, b) => a - b);
+      this.persistAaConcs();
+      this.aaType = 'saved:' + v;
+      this.aaCustomText = '';
+    },
+    removeAaConc(v) {
+      this.savedAaConcs = this.savedAaConcs.filter(x => x !== v);
+      this.persistAaConcs();
+      if (this.aaType === 'saved:' + v) this.aaType = 'aa10';
+    },
+    aaConc() {
+      if (this.aaType === 'custom') return this.customAaConc();
+      if (this.aaType.startsWith('saved:')) return parseFloat(this.aaType.slice(6)) || 0;
+      const map = { vaminolact: 6.5, aa5: 5, aa10: 10 };
+      return map[this.aaType];
+    },
+    aaSelectLabel() {
+      return this.aaType === 'custom' ? 'Tuỳ chọn nồng độ' : this.aaTypeLabel();
+    },
+    aaTypeLabel() {
+      if (this.aaType === 'custom') { const v = this.customAaConc(); return v > 0 ? 'Amino acid ' + this.fmtConc(v) + '%' : 'Amino acid (chưa nhập nồng độ)'; }
+      if (this.aaType.startsWith('saved:')) return 'Amino acid ' + this.fmtConc(parseFloat(this.aaType.slice(6))) + '%';
+      const map = { vaminolact: 'Amino acid 6,5% (Vaminolact)', aa5: 'Amino acid 5%', aa10: 'Amino acid 10%' };
+      return map[this.aaType];
+    },
+    aaGram() { return (this.proteinNeed || 0) * (this.weight || 0); },
+    aaVol() {
+      const c = this.aaConc();
+      return c > 0 ? this.aaGram() / (c / 100) : 0;
+    },
+
+    // Step 3 — Lipid
+    lipidConc() {
+      const map = { smof20: 20, clinoleic20: 20, lipid10: 10 };
+      return map[this.lipidType];
+    },
+    lipidTypeLabel() {
+      const map = { smof20: 'Smoflipid 20%', clinoleic20: 'Clinoleic 20%', lipid10: 'Lipid 10%' };
+      return map[this.lipidType];
+    },
+    lipidGram() { return (this.lipidNeed || 0) * (this.weight || 0); },
+    lipidVol() {
+      const c = this.lipidConc();
+      return c > 0 ? this.lipidGram() / (c / 100) : 0;
+    },
+    // Giới hạn tốc độ truyền lipid: 0,15 g/kg/giờ (chuẩn) => 0,75 ml/kg/giờ với dịch 20%, quy đổi tương ứng theo nồng độ
+    maxLipidRatePerKg() {
+      const c = this.lipidConc();
+      return c > 0 ? 0.15 / (c / 100) : 0;
+    },
+    maxLipidRateTotal() { return this.maxLipidRatePerKg() * (this.weight || 0); },
+    actualLipidRate() { return this.lipidVol() / 24; },
+
+    // Step 4 — Electrolytes
+    mEqPerL(percent, mw) { return (percent * 10 / mw) * 1000; },
+    naclTypeLabel() {
+      return this.naclType === 'nacl09' ? 'NaCl 0,9%' : 'NaCl 10%';
+    },
+    naclConc() {
+      return this.naclType === 'nacl09' ? this.mEqPerL(0.9, 58.44) : this.mEqPerL(10, 58.44);
+    },
+    naMEq() { return (this.naNeed || 0) * (this.weight || 0); },
+    naVol() {
+      const c = this.naclConc();
+      return c > 0 ? (this.naMEq() / c) * 1000 : 0;
+    },
+    kclConc() { return this.mEqPerL(10, 74.55); },
+    kMEq() { return (this.kNeed || 0) * (this.weight || 0); },
+    kVol() {
+      const c = this.kclConc();
+      return c > 0 ? (this.kMEq() / c) * 1000 : 0;
+    },
+
+    // Step 5 — Glucose
+    vNonLipid() { return (this.fluidTotal() || 0) - this.lipidVol(); },
+    rateMlPerHour() { return this.vNonLipid() / 24; },
+    percentGlucoseNonLipid() {
+      const rate = this.rateMlPerHour();
+      if (rate <= 0) return 0;
+      return (this.girTarget || 0) * 6 * (this.weight || 0) / rate;
+    },
+    carbGramTarget() { return this.vNonLipid() * this.percentGlucoseNonLipid() / 100; },
+    vOther() { return this.aaVol() + this.lipidVol() + this.naVol() + this.kVol(); },
+    vCarbSolution() { return (this.fluidTotal() || 0) - this.vOther(); },
+    percentNeeded() {
+      const v = this.vCarbSolution();
+      return v > 0 ? (this.carbGramTarget() / v) * 100 : 0;
+    },
+    glucoseMix() {
+      const v = this.vCarbSolution();
+      const grams = this.carbGramTarget();
+      if (v <= 0) return { v10: 0, v30: 0 };
+      const pct = (grams / v) * 100;
+      if (pct <= 10) return { v10: v, v30: 0 };
+      if (pct <= 30) {
+        const v30 = (grams - 0.10 * v) / 0.20;
+        const v10 = v - v30;
+        return { v10: Math.max(v10, 0), v30: Math.max(v30, 0) };
+      }
+      return { v10: 0, v30: v };
+    },
+    actualCarbGram() {
+      const m = this.glucoseMix();
+      return 0.10 * m.v10 + 0.30 * m.v30;
+    },
+    actualGlucoseConcNonLipid() {
+      const v = this.vNonLipid();
+      return v > 0 ? (this.actualCarbGram() / v) * 100 : 0;
+    },
+
+    // Final
+    energyKcal() {
+      return this.aaGram() * 3.4 + this.lipidGram() * 9 + this.actualCarbGram() * 4;
+    },
+    osmolarity() {
+      const vL = this.vNonLipid() / 1000;
+      if (vL <= 0) return 0;
+      const cations = this.naMEq() + this.kMEq();
+      return (this.aaGram() / vL) * 10 + (this.actualCarbGram() / vL) * 5 + (cations / vL) * 2;
+    },
+    totalVolumeCheck() {
+      const m = this.glucoseMix();
+      return this.aaVol() + this.lipidVol() + this.naVol() + this.kVol() + m.v10 + m.v30;
+    },
+  }
+}
+</script>
+</body>
+</html>
